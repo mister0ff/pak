@@ -1,0 +1,35 @@
+0.2.0 note: Utilities.java and its hooks were written without an Android SDK
+and have NOT been compiled or run. The 0.1.4 results below cover the skin only.
+
+Monet Menu 0.1.4 verification
+
+Release
+Official Android launcher v1.7.0 at 346f700527a3ed05318552d90fe3cf8db7949708
+APK SHA-256 fbcd31713b1a73c00d30401a337e3f38088d9b4b291a4c2a2bed5bea76569660
+APK package org.levimc.launcher, version name 1.7.0, code 59028974.
+The downloaded APK matched the published digest. Its two DEX files were
+checked for all reflected 1.7.0 fields and methods used by Monet Menu.
+The APK resources contain mod_menu_fab, mod_menu_logo and setting_menu_palette.
+
+Build and package checks
+Java 21, Android SDK 35, min API 28, D8 and Android NDK r28c.
+ARM64 ELF, 16 KB load alignment, no writable executable segments, four
+PLMod lifecycle exports, valid embedded DEX signature and checksum.
+Root manifest and entry were checked against the bytes shipped in the pack.
+Mod menu source contracts passed on official tags v1.7.0 and v1.6.1 and
+Pocket Cosmos v1.6.1-1.1.2.1 and v1.6.0-1.1.2.1.
+
+Behavioral checks
+Fourteen Robolectric cases passed across Android API 28 and 35. Eight cases
+exercise the 1.7.0 adapter with Levi’s ModMenuTheme, ModMenuPreferences,
+ModMenuToggle and ModMenuGeometry compiled from its tagged source. The
+fixture supplies a window, resource IDs, and a rebuild callback. It checks
+light and dark palette mapping, Android wallpaper color lookup by name,
+AMOLED, native preset selection, preference migration, icon tint restoration,
+and settings reattachment when Levi replaces the content inside one root.
+Six cases cover the previous sidebar leaf clipping regression on both APIs.
+The Java contrast test passed its reference ratios and 20,000 color pairs.
+
+This build has not been launched inside Minecraft on a physical Android
+device. Device wallpaper appearance, live game input and interactions with
+other installed mods await in-game verification.

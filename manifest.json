@@ -1,0 +1,15 @@
+{
+  "type": "preload-native",
+  "name": "Monet Menu",
+  "author": "Alastor",
+  "version": "0.2.0",
+  "versionName": "Monet Menu + Utilidades",
+  "description": "Material You colors for LeviLauncher 1.7.0, with wallpaper accents, themed leaf icons and AMOLED. Includes the 1.6.1 and Pocket Cosmos 1.6.x menu skin and a Utilities panel.",
+  "entry": "libmonet_menu.so",
+  "minecraft_versions": [],
+  "overwrite_files": [
+    "libmonet_menu.so",
+    "README.txt"
+  ],
+  "overwrite_folders": []
+}

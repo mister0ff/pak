@@ -1,0 +1,34 @@
+0.2.0
+- Add the Utilidades panel (on-screen clock/battery/free RAM, custom
+  brightness, keep screen on, media volume, copy device info, clear cache).
+- Panel appears on Levi 1.7.0 Appearance and on the older menus' Settings tab.
+- New src/Utilities.java; MonetMenu and Menu17 only add the panel and
+  apply/restore its options.
+
+0.1.4
+- Support the redesigned menu in official LeviLauncher 1.7.0.
+- Feed Material You light and dark colors into Graphite, including AMOLED.
+- Tint both native leaf buttons and reattach controls after a menu rebuild.
+- Add the Pocket Cosmos 1.6.1-1.1.2.1 legacy menu target.
+
+0.1.3
+- Add official LeviLauncher 1.6.1 to the exact-version allowlist after verifying
+  its menu fields, layouts, ProGuard preservation and PLMod lifecycle ABI.
+- Retain Pocket Cosmos 1.6.0-1.1.2.1 compatibility and the centered leaf fix.
+- Keep the mod identity, preferences, theme options and module artwork.
+- Use launcher-neutral filenames and diagnostic messages.
+
+0.1.2
+- Fix the themed sidebar logo drawing down/right and clipping at the edge.
+- Apply fractional insets inside the drawable before ImageView scales it.
+- Keep the same leaf, dynamic colors and all existing mod-card icons.
+
+0.1.1
+- Theme the sidebar's Pocket Cosmos logo, which was accidentally excluded in
+  0.1.0. Use the same transparent leaf artwork as the floating menu button,
+  with dynamic foreground/background colors and a rounded Material-style tile.
+- The sidebar logo updates when the menu theme or system palette changes.
+- Keep third-party mod artwork unchanged.
+
+Replace the previous Monet Menu installation, then fully restart Minecraft.
+Do not run both versions of the skin at once.
