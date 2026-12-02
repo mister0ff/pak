@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Aplicação -->
+    <string name="app_name">FF Pro Hack</string>
+
+    <!-- Status Bar -->
+    <string name="status_title">FF PRO HACK v1.0</string>
+    <string name="status_initializing">Status: Inicializando...</string>
+    <string name="status_running">Status: Ativo</string>
+    <string name="status_error">Status: Erro</string>
+    <string name="pid_label">PID: %1$d</string>
+    <string name="pid_not_found">PID: Não encontrado</string>
+
+    <!-- Controles -->
+    <string name="btn_toggle_aimbot_on">AIMBOT: ON</string>
+    <string name="btn_toggle_aimbot_off">AIMBOT: OFF</string>
+    <string name="btn_toggle_esp_on">ESP: ON</string>
+    <string name="btn_toggle_esp_off">ESP: OFF</string>
+    
+    <!-- Dicas -->
+    <string name="hint_inject_touch">Toque na tela para injetar comando manual</string>
+</resources>
