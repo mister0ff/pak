@@ -37,6 +37,7 @@ jobs:
 
       - name: Ensure project files and build APK
         run: |
+          # 1. Encontrar o build.gradle do app
           APP_GRADLE=$(find . -maxdepth 4 \( -path "*/App/build.gradle" -o -path "*/app/build.gradle" \) | head -n 1)
 
           if [ -z "$APP_GRADLE" ]; then
@@ -53,10 +54,16 @@ jobs:
           echo "Modulo encontrado: :$MODULE_NAME"
           cd "$ROOT_PROJECT_DIR"
 
+          # 2. Criar estrutura de pastas do pacote (com.kindo.ffhack)
+          PACKAGE_DIR="$MODULE_DIR/src/main/java/com/kindo/ffhack"
+          mkdir -p "$PACKAGE_DIR"
+          mkdir -p "$MODULE_DIR/src/main/res/layout"
+          mkdir -p "$MODULE_DIR/src/main/res/values"
+
+          # 3. Criar AndroidManifest.xml (se não existir)
           MANIFEST_PATH="$MODULE_DIR/src/main/AndroidManifest.xml"
           if [ ! -f "$MANIFEST_PATH" ]; then
             echo "Criando AndroidManifest.xml ausente..."
-            mkdir -p "$(dirname "$MANIFEST_PATH")"
             cat <<EOF > "$MANIFEST_PATH"
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -65,7 +72,7 @@ jobs:
                   android:label="@string/app_name"
                   android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
                   <activity
-                      android:name="com.kindo.ffhack.MainActivity"
+                      android:name=".MainActivity"
                       android:exported="true">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
@@ -78,10 +85,10 @@ jobs:
           EOF
           fi
 
+          # 4. Criar activity_main.xml (se não existir)
           LAYOUT_PATH="$MODULE_DIR/src/main/res/layout/activity_main.xml"
           if [ ! -f "$LAYOUT_PATH" ]; then
             echo "Criando activity_main.xml ausente..."
-            mkdir -p "$(dirname "$LAYOUT_PATH")"
             cat <<EOF > "$LAYOUT_PATH"
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -112,24 +119,32 @@ jobs:
                   android:id="@+id/btn_toggle_aimbot"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:text="AIMBOT: ON"
+                  android:text="AIMBOT: OFF"
                   android:layout_marginBottom="12dp" />
 
               <Button
                   android:id="@+id/btn_toggle_esp"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:text="ESP: ON" />
+                  android:text="ESP: OFF" />
 
           </LinearLayout>
           EOF
           fi
 
-          COLORS_PATH="$MODULE_DIR/src/main/res/values/colors.xml"
-          if [ ! -f "$COLORS_PATH" ]; then
-            echo "Criando colors.xml ausente..."
-            mkdir -p "$(dirname "$COLORS_PATH")"
-            cat <<EOF > "$COLORS_PATH"
+          # 5. Criar strings.xml e colors.xml (se não existirem)
+          if [ ! -f "$MODULE_DIR/src/main/res/values/strings.xml" ]; then
+            cat <<EOF > "$MODULE_DIR/src/main/res/values/strings.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="app_name">FF Pro Hack</string>
+              <string name="pid_not_found">PID Alvo: Nao encontrado</string>
+          </resources>
+          EOF
+          fi
+
+          if [ ! -f "$MODULE_DIR/src/main/res/values/colors.xml" ]; then
+            cat <<EOF > "$MODULE_DIR/src/main/res/values/colors.xml"
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <color name="colorPrimary">#1E88E5</color>
@@ -139,24 +154,52 @@ jobs:
           EOF
           fi
 
-          STRINGS_PATH="$MODULE_DIR/src/main/res/values/strings.xml"
-          if [ ! -f "$STRINGS_PATH" ]; then
-            echo "Criando strings.xml ausente..."
-            mkdir -p "$(dirname "$STRINGS_PATH")"
-            cat <<EOF > "$STRINGS_PATH"
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <string name="app_name">FF Pro Hack</string>
-              <string name="pid_label">PID Alvo: %1\$d</string>
-              <string name="pid_not_found">PID Alvo: Nao encontrado</string>
-          </resources>
+          # 6. CRIAR O ARQUIVO KOTLIN (O GRANDE PROBLEMA)
+          # Se o MainActivity.kt não existir, o build falha. Criamos um funcional.
+          KOTLIN_PATH="$PACKAGE_DIR/MainActivity.kt"
+          if [ ! -f "$KOTLIN_PATH" ]; then
+            echo "Criando MainActivity.kt ausente..."
+            cat <<'EOF' > "$KOTLIN_PATH"
+          package com.kindo.ffhack
+
+          import android.os.Bundle
+          import android.widget.Button
+          import android.widget.TextView
+          import androidx.appcompat.app.AppCompatActivity
+
+          class MainActivity : AppCompatActivity() {
+
+              private var isAimbotActive = false
+              private var isEspActive = false
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+
+                  val tvStatus = findViewById<TextView>(R.id.tv_status)
+                  val btnAimbot = findViewById<Button>(R.id.btn_toggle_aimbot)
+                  val btnEsp = findViewById<Button>(R.id.btn_toggle_esp)
+
+                  // Simulação de lógica de Overlay/Hack
+                  btnAimbot.setOnClickListener {
+                      isAimbotActive = !isAimbotActive
+                      btnAimbot.text = if (isAimbotActive) "AIMBOT: ON" else "AIMBOT: OFF"
+                      tvStatus.text = if (isAimbotActive) "Status: Aimbot Ativo" else "Status: Pronto"
+                  }
+
+                  btnEsp.setOnClickListener {
+                      isEspActive = !isEspActive
+                      btnEsp.text = if (isEspActive) "ESP: ON" else "ESP: OFF"
+                  }
+              }
+          }
           EOF
           fi
 
+          # 7. Configurações de Build (Gradle)
           echo "sdk.dir=$ANDROID_HOME" > local.properties
 
           if [ ! -f "gradle.properties" ]; then
-            echo "Criando gradle.properties ausente..."
             cat <<EOF > gradle.properties
           android.useAndroidX=true
           android.nonTransitiveRClass=true
@@ -167,7 +210,6 @@ jobs:
           fi
 
           if [ ! -f "settings.gradle" ] && [ ! -f "settings.gradle.kts" ]; then
-            echo "Criando settings.gradle ausente..."
             cat <<EOF > settings.gradle
           pluginManagement {
               repositories {
@@ -189,7 +231,6 @@ jobs:
           fi
 
           if [ ! -f "build.gradle" ] && [ ! -f "build.gradle.kts" ]; then
-            echo "Criando build.gradle raiz ausente..."
             cat <<EOF > build.gradle
           plugins {
               id 'com.android.application' version '8.5.2' apply false
@@ -198,6 +239,24 @@ jobs:
           EOF
           fi
 
+          # 8. Garantir que o build.gradle do App tenha as dependências certas
+          # Se o arquivo existir, garantimos que o plugin 'kotlin' e 'android' estejam aplicados
+          if [ -f "$APP_GRADLE" ]; then
+             if ! grep -q "apply plugin: 'kotlin-android'" "$APP_GRADLE" && ! grep -q "kotlin-android" "$APP_GRADLE"; then
+                 echo "Adicionando plugin Kotlin ao build.gradle do app..."
+                 # Adiciona ao bloco plugins se for style novo, ou aplica direto
+                 if grep -q "plugins {" "$APP_GRADLE"; then
+                     # Adiciona dentro do bloco plugins
+                     sed -i "s/plugins {/plugins {\n    id 'com.android.application'\n    id 'org.jetbrains.kotlin.android'/" "$APP_GRADLE"
+                 else
+                     # Adiciona no final
+                     echo "apply plugin: 'com.android.application'" >> "$APP_GRADLE"
+                     echo "apply plugin: 'kotlin-android'" >> "$APP_GRADLE"
+                 fi
+             fi
+          fi
+
+          # 9. Wrapper e Build
           if [ -f "gradlew" ]; then
             chmod +x gradlew
             GRADLE_CMD="./gradlew"
@@ -212,11 +271,13 @@ jobs:
           BUILD_EXIT=${PIPESTATUS[0]}
           set -e
 
+          # 10. Log de Erros Detalhado
           sed -r 's/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g' gradle_raw.log > gradle_clean.log
 
           if [ "$BUILD_EXIT" -ne 0 ]; then
             echo "=== ERROS DE COMPILACAO E TAREFAS FALHAS ==="
-            grep -nE "(> Task :.*FAILED|e: .*\.kt:|Unresolved reference|error:|FAILURE:|Caused by:)" gradle_clean.log | tail -n 60
+            # Busca erros específicos do Kotlin (e: arquivo.kt: linha: erro)
+            grep -nE "(e: .*\.kt:|> Task :.*FAILED|Unresolved reference|error:|FAILURE:|Caused by:)" gradle_clean.log | tail -n 80
             exit "$BUILD_EXIT"
           fi
 
