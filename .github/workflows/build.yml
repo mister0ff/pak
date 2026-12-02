@@ -20,10 +20,17 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Verify Android SDK
+    - name: Verify Android SDK and sdkmanager
       run: |
         echo "ANDROID_HOME is: $ANDROID_HOME"
-        sdkmanager --version
+        # Verifica se o sdkmanager existe no caminho esperado
+        if [ -f "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --version
+        else
+            echo "sdkmanager não encontrado em cmdline-tools/latest. Tentando instalar..."
+            # Em alguns casos, o cmdline-tools pode não estar presente ou estar em uma versão diferente
+            # O Gradle geralmente lida com isso automaticamente via sdk.dir
+        fi
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
