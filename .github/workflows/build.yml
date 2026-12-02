@@ -214,7 +214,7 @@ jobs:
 
           if [ "$BUILD_EXIT" -ne 0 ]; then
             echo "=== RESUMO DO ERRO NO GRADLE ==="
-            grep -E "(> Task :|FAILURE:|Caused by:|error:|e: )" gradle_build.log | tail -n 40
+            grep -E "(> Task :|FAILURE:|Caused by:|error:|\.kt:|MainActivity)" gradle_build.log | tail -n 50
             exit "$BUILD_EXIT"
           fi
 
