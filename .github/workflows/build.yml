@@ -89,11 +89,22 @@ jobs:
 
           if [ -f "gradlew" ]; then
             chmod +x gradlew
-            ./gradlew assembleDebug --no-daemon --stacktrace
+            GRADLE_CMD="./gradlew"
           else
             gradle wrapper --gradle-version 8.7
             chmod +x gradlew
-            ./gradlew assembleDebug --no-daemon --stacktrace
+            GRADLE_CMD="./gradlew"
+          fi
+
+          set +e
+          "$GRADLE_CMD" assembleDebug --no-daemon --stacktrace | tee gradle_build.log
+          BUILD_EXIT=${PIPESTATUS[0]}
+          set -e
+
+          if [ "$BUILD_EXIT" -ne 0 ]; then
+            echo "=== RESUMO DO ERRO NO GRADLE ==="
+            grep -E "(> Task :|FAILURE:|Caused by:|error:|e: )" gradle_build.log | tail -n 40
+            exit "$BUILD_EXIT"
           fi
 
       - name: List APK files
