@@ -20,29 +20,63 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Verify Android SDK and sdkmanager
+    - name: Install Android SDK components (SDK 34, NDK, CMake)
       run: |
         echo "ANDROID_HOME is: $ANDROID_HOME"
-        # Verifica se o sdkmanager existe no caminho esperado
-        if [ -f "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
-            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --version
-        else
-            echo "sdkmanager não encontrado em cmdline-tools/latest. Tentando instalar..."
-            # Em alguns casos, o cmdline-tools pode não estar presente ou estar em uma versão diferente
-            # O Gradle geralmente lida com isso automaticamente via sdk.dir
+        SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+        if [ ! -f "$SDKMANAGER" ]; then
+          SDKMANAGER=$(find "$ANDROID_HOME" -name "sdkmanager" | head -n 1)
+        fi
+        yes | "$SDKMANAGER" --licenses > /dev/null || true
+        "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1" "ndk-bundle" || "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1"
+
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v4
+
+    - name: Locate project and build APK
+      run: |
+        GRADLEW_PATH=$(find . -maxdepth 4 -name "gradlew" | head -n 1)
+        APP_GRADLE=$(find . -maxdepth 4 -path "*/App/build.gradle" -o -path "*/app/build.gradle" | head -n 1)
+
+        if [ -z "$APP_GRADLE" ]; then
+          echo "ERRO: build.gradle do módulo App/app não encontrado."
+          find . -maxdepth 4
+          exit 1
         fi
 
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
+        ROOT_PROJECT_DIR=$(dirname "$(dirname "$APP_GRADLE")")
+        echo "Diretório raiz do projeto: $ROOT_PROJECT_DIR"
+        cd "$ROOT_PROJECT_DIR"
 
-    - name: Build with Gradle
-      run: ./gradlew assembleDebug --no-daemon --stacktrace
+        echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+        if [ -f "$ROOT_PROJECT_DIR/gradlew" ]; then
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+        elif [ -n "$GRADLEW_PATH" ]; then
+          WRAPPER_DIR=$(dirname "$GRADLEW_PATH")
+          cp -r "$WRAPPER_DIR/gradle" "$ROOT_PROJECT_DIR/" 2>/dev/null || true
+          cp "$GRADLEW_PATH" "$ROOT_PROJECT_DIR/"
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+        else
+          gradle wrapper --gradle-version 8.7
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+        fi
 
     - name: List APK files
-      run: ls -la app/build/outputs/apk/debug/
+      run: |
+        APK_PATH=$(find . -path "*/build/outputs/apk/debug/*.apk" | head -n 1)
+        if [ -z "$APK_PATH" ]; then
+          echo "ERRO: Nenhum APK debug foi gerado."
+          exit 1
+        fi
+        echo "APK_PATH=$APK_PATH" >> $GITHUB_ENV
+        ls -lh "$APK_PATH"
 
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
         name: ff-pro-hack-debug
-        path: app/build/outputs/apk/debug/app-debug.apk
+        path: ${{ env.APK_PATH }}
