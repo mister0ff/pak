@@ -20,14 +20,16 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Setup Android SDK
-      uses: actions/setup-android@v3
+    - name: Verify Android SDK
+      run: |
+        echo "ANDROID_HOME is: $ANDROID_HOME"
+        sdkmanager --version
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
     - name: Build with Gradle
-      run: ./gradlew assembleDebug
+      run: ./gradlew assembleDebug --no-daemon --stacktrace
 
     - name: List APK files
       run: ls -la app/build/outputs/apk/debug/
