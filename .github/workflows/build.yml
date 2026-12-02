@@ -53,6 +53,23 @@ jobs:
           echo "Modulo encontrado: :$MODULE_NAME"
           cd "$ROOT_PROJECT_DIR"
 
+          MANIFEST_PATH="$MODULE_DIR/src/main/AndroidManifest.xml"
+          if [ ! -f "$MANIFEST_PATH" ]; then
+            echo "Criando AndroidManifest.xml ausente em $MANIFEST_PATH..."
+            mkdir -p "$(dirname "$MANIFEST_PATH")"
+            cat <<EOF > "$MANIFEST_PATH"
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+              package="com.kindo.ffhack">
+
+              <application
+                  android:label="FF Pro Hack"
+                  android:theme="@style/Theme.Material3.DayNight.NoActionBar" />
+
+          </manifest>
+          EOF
+          fi
+
           echo "sdk.dir=$ANDROID_HOME" > local.properties
 
           if [ ! -f "gradle.properties" ]; then
