@@ -208,13 +208,15 @@ jobs:
           fi
 
           set +e
-          "$GRADLE_CMD" assembleDebug --no-daemon --stacktrace | tee gradle_build.log
+          "$GRADLE_CMD" assembleDebug --no-daemon --stacktrace | tee gradle_raw.log
           BUILD_EXIT=${PIPESTATUS[0]}
           set -e
 
+          sed -r 's/\x1B\[([0-9]{1,3}(;[0-9]{1,2};?)?)?[mGK]//g' gradle_raw.log > gradle_clean.log
+
           if [ "$BUILD_EXIT" -ne 0 ]; then
-            echo "=== RESUMO DO ERRO NO GRADLE ==="
-            grep -E "(> Task :|FAILURE:|Caused by:|error:|\.kt:|MainActivity)" gradle_build.log | tail -n 50
+            echo "=== ERROS DE COMPILACAO E TAREFAS FALHAS ==="
+            grep -nE "(> Task :.*FAILED|e: .*\.kt:|Unresolved reference|error:|FAILURE:|Caused by:)" gradle_clean.log | tail -n 60
             exit "$BUILD_EXIT"
           fi
 
