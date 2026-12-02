@@ -35,7 +35,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Ensure Gradle root files and build APK
+      - name: Ensure project files and build APK
         run: |
           APP_GRADLE=$(find . -maxdepth 4 \( -path "*/App/build.gradle" -o -path "*/app/build.gradle" \) | head -n 1)
 
@@ -55,18 +55,101 @@ jobs:
 
           MANIFEST_PATH="$MODULE_DIR/src/main/AndroidManifest.xml"
           if [ ! -f "$MANIFEST_PATH" ]; then
-            echo "Criando AndroidManifest.xml ausente em $MANIFEST_PATH..."
+            echo "Criando AndroidManifest.xml ausente..."
             mkdir -p "$(dirname "$MANIFEST_PATH")"
             cat <<EOF > "$MANIFEST_PATH"
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-              package="com.kindo.ffhack">
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
               <application
-                  android:label="FF Pro Hack"
-                  android:theme="@style/Theme.Material3.DayNight.NoActionBar" />
+                  android:label="@string/app_name"
+                  android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
+                  <activity
+                      android:name="com.kindo.ffhack.MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
 
           </manifest>
+          EOF
+          fi
+
+          LAYOUT_PATH="$MODULE_DIR/src/main/res/layout/activity_main.xml"
+          if [ ! -f "$LAYOUT_PATH" ]; then
+            echo "Criando activity_main.xml ausente..."
+            mkdir -p "$(dirname "$LAYOUT_PATH")"
+            cat <<EOF > "$LAYOUT_PATH"
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/root_layout"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:gravity="center"
+              android:orientation="vertical"
+              android:padding="24dp">
+
+              <TextView
+                  android:id="@+id/tv_status"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Status: Pronto"
+                  android:textSize="16sp"
+                  android:layout_marginBottom="8dp" />
+
+              <TextView
+                  android:id="@+id/tv_pid"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="@string/pid_not_found"
+                  android:textSize="14sp"
+                  android:layout_marginBottom="24dp" />
+
+              <Button
+                  android:id="@+id/btn_toggle_aimbot"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:text="AIMBOT: ON"
+                  android:layout_marginBottom="12dp" />
+
+              <Button
+                  android:id="@+id/btn_toggle_esp"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:text="ESP: ON" />
+
+          </LinearLayout>
+          EOF
+          fi
+
+          COLORS_PATH="$MODULE_DIR/src/main/res/values/colors.xml"
+          if [ ! -f "$COLORS_PATH" ]; then
+            echo "Criando colors.xml ausente..."
+            mkdir -p "$(dirname "$COLORS_PATH")"
+            cat <<EOF > "$COLORS_PATH"
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="colorPrimary">#1E88E5</color>
+              <color name="colorSecondary">#546E7A</color>
+              <color name="colorError">#E53935</color>
+          </resources>
+          EOF
+          fi
+
+          STRINGS_PATH="$MODULE_DIR/src/main/res/values/strings.xml"
+          if [ ! -f "$STRINGS_PATH" ]; then
+            echo "Criando strings.xml ausente..."
+            mkdir -p "$(dirname "$STRINGS_PATH")"
+            cat <<EOF > "$STRINGS_PATH"
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="app_name">FF Pro Hack</string>
+              <string name="pid_label">PID Alvo: %1\$d</string>
+              <string name="pid_not_found">PID Alvo: Nao encontrado</string>
+          </resources>
           EOF
           fi
 
