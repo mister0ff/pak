@@ -2,110 +2,112 @@ name: Build FF Pro Hack
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
   pull_request:
-    branches: [ main ]
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
 
-    - name: Install Android SDK components (SDK 34, NDK, CMake)
-      run: |
-        echo "ANDROID_HOME is: $ANDROID_HOME"
-        SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-        if [ ! -f "$SDKMANAGER" ]; then
-          SDKMANAGER=$(find "$ANDROID_HOME" -name "sdkmanager" | head -n 1)
-        fi
-        yes | "$SDKMANAGER" --licenses > /dev/null || true
-        "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1" "ndk-bundle" || "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1"
+      - name: Install Android SDK components
+        run: |
+          echo "ANDROID_HOME is: $ANDROID_HOME"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -f "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME" -name "sdkmanager" | head -n 1)
+          fi
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1" "ndk-bundle" || "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1"
 
-    - name: Set up Gradle
-      uses: gradle/actions/setup-gradle@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
 
-    - name: Ensure Gradle root files and build APK
-      run: |
-        APP_GRADLE=$(find . -maxdepth 4 \( -path "*/App/build.gradle" -o -path "*/app/build.gradle" \) | head -n 1)
+      - name: Ensure Gradle root files and build APK
+        run: |
+          APP_GRADLE=$(find . -maxdepth 4 \( -path "*/App/build.gradle" -o -path "*/app/build.gradle" \) | head -n 1)
 
-        if [ -z "$APP_GRADLE" ]; then
-          echo "ERRO: build.gradle do módulo App/app não encontrado."
-          find . -maxdepth 4
-          exit 1
-        fi
+          if [ -z "$APP_GRADLE" ]; then
+            echo "ERRO: build.gradle do modulo App/app nao encontrado."
+            find . -maxdepth 4
+            exit 1
+          fi
 
-        MODULE_DIR=$(dirname "$APP_GRADLE")
-        MODULE_NAME=$(basename "$MODULE_DIR")
-        ROOT_PROJECT_DIR=$(dirname "$MODULE_DIR")
+          MODULE_DIR=$(dirname "$APP_GRADLE")
+          MODULE_NAME=$(basename "$MODULE_DIR")
+          ROOT_PROJECT_DIR=$(dirname "$MODULE_DIR")
 
-        echo "Diretório raiz do projeto: $ROOT_PROJECT_DIR"
-        echo "Módulo encontrado: :$MODULE_NAME"
-        cd "$ROOT_PROJECT_DIR"
+          echo "Diretorio raiz do projeto: $ROOT_PROJECT_DIR"
+          echo "Modulo encontrado: :$MODULE_NAME"
+          cd "$ROOT_PROJECT_DIR"
 
-        echo "sdk.dir=$ANDROID_HOME" > local.properties
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
 
-        if [ ! -f "settings.gradle" ] && [ ! -f "settings.gradle.kts" ]; then
-          echo "Criando settings.gradle ausente..."
-          cat <<EOF > settings.gradle
-pluginManagement {
-    repositories {
-        google()
-        mavenCentral()
-        gradlePluginPortal()
-    }
-}
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
-rootProject.name = "FFProHack"
-include ':$MODULE_NAME'
-EOF
-        fi
+          if [ ! -f "settings.gradle" ] && [ ! -f "settings.gradle.kts" ]; then
+            echo "Criando settings.gradle ausente..."
+            cat <<EOF > settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "FFProHack"
+          include ':$MODULE_NAME'
+          EOF
+          fi
 
-        if [ ! -f "build.gradle" ] && [ ! -f "build.gradle.kts" ]; then
-          echo "Criando build.gradle raiz ausente..."
-          cat <<EOF > build.gradle
-plugins {
-    id 'com.android.application' version '8.5.2' apply false
-    id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
-}
-EOF
-        fi
+          if [ ! -f "build.gradle" ] && [ ! -f "build.gradle.kts" ]; then
+            echo "Criando build.gradle raiz ausente..."
+            cat <<EOF > build.gradle
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+              id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
+          }
+          EOF
+          fi
 
-        if [ -f "gradlew" ]; then
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
-        else
-          gradle wrapper --gradle-version 8.7
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
-        fi
+          if [ -f "gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          else
+            gradle wrapper --gradle-version 8.7
+            chmod +x gradlew
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          fi
 
-    - name: List APK files
-      run: |
-        APK_PATH=$(find . -path "*/build/outputs/apk/debug/*.apk" | head -n 1)
-        if [ -z "$APK_PATH" ]; then
-          echo "ERRO: Nenhum APK debug foi gerado."
-          exit 1
-        fi
-        echo "APK_PATH=$APK_PATH" >> $GITHUB_ENV
-        ls -lh "$APK_PATH"
+      - name: List APK files
+        run: |
+          APK_PATH=$(find . -path "*/build/outputs/apk/debug/*.apk" | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "ERRO: Nenhum APK debug foi gerado."
+            exit 1
+          fi
+          echo "APK_PATH=$APK_PATH" >> $GITHUB_ENV
+          ls -lh "$APK_PATH"
 
-    - name: Upload Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: ff-pro-hack-debug
-        path: ${{ env.APK_PATH }}
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ff-pro-hack-debug
+          path: ${{ env.APK_PATH }}
