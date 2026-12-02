@@ -55,6 +55,17 @@ jobs:
 
           echo "sdk.dir=$ANDROID_HOME" > local.properties
 
+          if [ ! -f "gradle.properties" ]; then
+            echo "Criando gradle.properties ausente..."
+            cat <<EOF > gradle.properties
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          EOF
+          else
+            grep -q "^android.useAndroidX=" gradle.properties || echo "android.useAndroidX=true" >> gradle.properties
+          fi
+
           if [ ! -f "settings.gradle" ] && [ ! -f "settings.gradle.kts" ]; then
             echo "Criando settings.gradle ausente..."
             cat <<EOF > settings.gradle
